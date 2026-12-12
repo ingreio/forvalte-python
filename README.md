@@ -4,10 +4,10 @@ Python SDK for the Forvalte billing API: a thin API client (sync and async), off
 license verification and webhook signature verification. The only runtime dependency is
 `cryptography`; HTTP uses the standard library.
 
-## Install from GitHub
+## Install from PyPI
 
 ```sh
-pip install "forvalte @ git+https://github.com/ingreio/forvalte-python@v1.0.0"
+pip install forvalte==1.0.0
 ```
 
 ## API client
