@@ -4,13 +4,11 @@ Python SDK for the Forvalte billing API: a thin API client (sync and async), off
 license verification and webhook signature verification. The only runtime dependency is
 `cryptography`; HTTP uses the standard library.
 
-## Install
+## Install from GitHub
 
 ```sh
 pip install "forvalte @ git+https://github.com/ingreio/forvalte-python@v0.1.0"
 ```
-
-Registry publish pending: PyPI `forvalte`.
 
 ## API client
 
@@ -65,7 +63,7 @@ The header is `t=<unix>,v1=<hex HMAC-SHA256(secret, t + "." + body)>`; any one m
 ## Tests
 
 ```sh
-PYTHONPATH=. python3 -m unittest discover -s ./tests -v
+PYTHONPATH=sdk/python python3 -m unittest discover -s sdk/python/tests -v
 ```
 
 The suite runs offline and checks `testdata/license-vectors.json`.
