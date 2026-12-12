@@ -1,0 +1,15 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "forvalte"
+version = "0.1.0"
+description = "Python client, offline license verification and webhook verification for the Forvalte billing API"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+dependencies = ["cryptography>=41.0"]
+
+[tool.setuptools]
+packages = ["forvalte"]
