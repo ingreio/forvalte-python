@@ -3,6 +3,7 @@ import json
 import threading
 import unittest
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from urllib.parse import unquote
 
 from forvalte import AsyncForvalteClient, ForvalteClient, ForvalteError
 
@@ -21,6 +22,8 @@ class Handler(BaseHTTPRequestHandler):
             self._reply(409, {"error": {"code": "already_subscribed", "message": "Already subscribed.", "requestId": "req_1", "nextAction": "manage"}})
         elif self.path == "/v1/customers/down/entitlement":
             self._reply(503, b"upstream down", {"X-Request-Id": "req_2"})
+        elif self.command == "PUT" and self.path.startswith("/v1/customers/"):
+            self._reply(200, {"id": unquote(self.path.removeprefix("/v1/customers/"))})
         elif self.path == "/v1/offerings":
             self._reply(200, {"offerings": [{"id": "pro_monthly", "plan": "pro", "interval": "month", "extra": 1}]})
         elif self.path.endswith("/entitlement"):
@@ -46,7 +49,7 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(data)
 
-    do_GET = do_POST = do_PATCH = do_DELETE = _handle
+    do_GET = do_POST = do_PUT = do_PATCH = do_DELETE = _handle
 
 
 class ClientTest(unittest.TestCase):
@@ -83,6 +86,26 @@ class ClientTest(unittest.TestCase):
         self.assertEqual(path, "/v1/customers/user%2F1/entitlement")
         self.assertEqual(headers["Authorization"], "Bearer fvt_pub_test_key")
         self.assertEqual(headers["X-Forvalte-User-Token"], "jwt.user.token")
+
+    def test_identify(self):
+        self.assertEqual(self.client.identify("user/1"), {"id": "user/1"})
+        method, path, headers, body = self.last()
+        self.assertEqual((method, path, body), ("PUT", "/v1/customers/user%2F1", {}))
+        self.assertEqual(headers["Authorization"], "Bearer fvt_sec_test_key")
+        self.assertNotIn("Idempotency-Key", headers)
+
+        self.client.identify("user/1", name="Ada")
+        self.assertEqual(self.last()[3], {"name": "Ada"})
+
+        async def pub_clear():
+            c = AsyncForvalteClient(self.base, "fvt_pub_test_key", user_token="jwt.user.token")
+            return await c.identify("user/1", name="", email="")
+
+        self.assertEqual(asyncio.run(pub_clear()), {"id": "user/1"})
+        _, _, headers, body = self.last()
+        self.assertEqual(body, {"name": "", "email": ""})
+        self.assertEqual(headers["X-Forvalte-User-Token"], "jwt.user.token")
+        self.assertNotIn("Idempotency-Key", headers)
 
     def test_checkout_and_portal_are_idempotent_posts(self):
         self.assertEqual(self.client.create_checkout("c1", "pro_monthly", quantity=2)["provider"], "stripe")

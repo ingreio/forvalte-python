@@ -7,7 +7,7 @@ license verification and webhook signature verification. The only runtime depend
 ## Install from PyPI
 
 ```sh
-pip install forvalte==1.0.0
+pip install forvalte==1.1.0
 ```
 
 ## API client
@@ -20,6 +20,7 @@ together with the signed-in user's token.
 from forvalte import ForvalteClient, AsyncForvalteClient, ForvalteError
 
 client = ForvalteClient("https://api.forvalte.com", "fvt_sec_test_...", timeout=30)
+client.identify("customer-1", name="Ada Lovelace", email="ada@example.com")  # {"id": "customer-1"}
 client.offerings()                                   # {"offerings": [...]}
 client.get_entitlement("customer-1")                 # {"plan", "status", "capacity", ...}
 client.create_checkout("customer-1", "pro_monthly", quantity=3, email="owner@example.com")
@@ -27,10 +28,13 @@ client.create_portal("customer-1")                   # {"provider": "stripe", "u
 client.exchange_license("my-app", evidence)          # public route; no key is sent
 
 app_client = AsyncForvalteClient(base_url, "fvt_pub_test_...", user_token=id_token)
+await app_client.identify("customer-1", name="Ada Lovelace")
 entitlement = await app_client.get_entitlement("customer-1")
 ```
 
-Checkout and portal calls send a fresh `Idempotency-Key`. Failures raise `ForvalteError`
+`identify` calls `PUT /v1/customers/{customerId}` without an `Idempotency-Key`;
+omitted fields (`None`) preserve stored values and empty strings (`""`) clear
+them. Checkout and portal calls send a fresh `Idempotency-Key`. Failures raise `ForvalteError`
 with `status`, `code`, `message`, `request_id`, `next_action` and `retryable`. A network
 failure has status 0 and code `network_error`. A provider outage (503) is retryable and
 never means the customer is inactive.

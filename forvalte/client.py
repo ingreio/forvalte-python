@@ -85,6 +85,10 @@ class ForvalteClient:
     def offerings(self) -> dict:
         return self._t.send("GET", "/v1/offerings")
 
+    def identify(self, customer_id: str, *, name: str | None = None, email: str | None = None) -> dict:
+        body = {k: v for k, v in (("name", name), ("email", email)) if v is not None}
+        return self._t.send("PUT", _c(customer_id), body)
+
     def get_entitlement(self, customer_id: str) -> dict:
         return self._t.send("GET", _c(customer_id, "/entitlement"))
 
@@ -132,6 +136,9 @@ class AsyncForvalteClient:
 
     async def offerings(self) -> dict:
         return await asyncio.to_thread(self._sync.offerings)
+
+    async def identify(self, customer_id: str, *, name: str | None = None, email: str | None = None) -> dict:
+        return await asyncio.to_thread(self._sync.identify, customer_id, name=name, email=email)
 
     async def get_entitlement(self, customer_id: str) -> dict:
         return await asyncio.to_thread(self._sync.get_entitlement, customer_id)
