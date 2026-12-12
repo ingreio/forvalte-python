@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "forvalte"
-version = "0.1.0"
+version = "1.0.0"
 description = "Python client, offline license verification and webhook verification for the Forvalte billing API"
 readme = "README.md"
 license = { text = "MIT" }

@@ -7,7 +7,7 @@ license verification and webhook signature verification. The only runtime depend
 ## Install from GitHub
 
 ```sh
-pip install "forvalte @ git+https://github.com/ingreio/forvalte-python@v0.1.0"
+pip install "forvalte @ git+https://github.com/ingreio/forvalte-python@v1.0.0"
 ```
 
 ## API client
