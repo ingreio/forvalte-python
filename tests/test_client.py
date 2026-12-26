@@ -116,6 +116,9 @@ class ClientTest(unittest.TestCase):
         self.client.create_checkout("c1", "pro_monthly", quantity=2, provider="paypal")
         _, _, _, pp_body = self.last()
         self.assertEqual(pp_body, {"offeringId": "pro_monthly", "quantity": 2, "provider": "paypal"})
+        for mor in ("polar", "paddle", "square"):
+            self.client.create_checkout("c1", "pro_monthly", provider=mor)
+            self.assertEqual(self.last()[3], {"offeringId": "pro_monthly", "provider": mor})
         self.client.create_portal("c1")
         _, path, headers, body = self.last()
         self.assertEqual((path, body), ("/v1/customers/c1/portal", {}))

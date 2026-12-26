@@ -7,7 +7,7 @@ license verification and webhook signature verification. The only runtime depend
 ## Install from PyPI
 
 ```sh
-pip install forvalte==1.1.0
+pip install forvalte==1.2.0
 ```
 
 ## API client
